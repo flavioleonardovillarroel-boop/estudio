@@ -18144,6 +18144,7 @@ function quiz(t, body){
   var totTipo = { mc: 0, vf: 0, completar: 0, guia: 0, unir: 0 }, okTipo = { mc: 0, vf: 0, completar: 0, guia: 0, unir: 0 };
   var dirigido = t.formatoDirigido === true;
   var barajadas = dirigido ? t.preguntas.slice() : barajar(t.preguntas);
+  var cantidades = { corta: 5, media: 10, larga: 15, completa: 20 };
   var cola = [];
   var timerActivo = false, timerIv = null;
   var pilotoMixto = t.id === 'finales_etica_mando_2026' || t.id === 'finales_teoria_general_6_temas_2026' || t.id === 'semana_azul_vc_tam_2026' || t.id === 'semana_azul_sk105_2026' || t.id === 'semana_azul_m113_2026' || t.id === 'semana_azul_mecanica_automotriz_2026' || t.id === '__mat_m_finales';
@@ -18191,7 +18192,7 @@ function quiz(t, body){
       base = ss.length ? barajadas.filter(function(q){ return ss.indexOf(hashP(q.p)) !== -1; }) : [];
       if (!base.length) base = barajadas;
     } else {
-      var n = ({ corta: 5, media: 10, larga: 15, completa: 20 })[cant];
+      var n = cantidades[cant];
       base = (cant === 'todas' || n === undefined) ? barajadas : barajadas.slice(0, n);
     }
     cola = base.map(function(q, posicion){
@@ -18212,7 +18213,12 @@ function quiz(t, body){
       var f = fallosTema(t.id);
       var nFallos = 0; for (var k in f){ if (f[k] > 0) nFallos++; }
       var nEstr = estrellasTema(t.id).length;
-      var opts = [['corta', 5], ['media', 10], ['larga', 15], ['completa', 20], ['todas', barajadas.length]];
+      var opts = Object.keys(cantidades).filter(function(id){
+        return cantidades[id] <= barajadas.length;
+      }).map(function(id){
+        return [id, cantidades[id]];
+      });
+      opts.push(['todas', barajadas.length]);
       if (dirigido) opts = [['general', 10], ['mando', 10], ['todas', barajadas.length]];
       var visuales=barajadas.filter(function(q){return q.visual === true;}).length;if(visuales)opts.push(['imagenes',visuales]);
       var selectorFormato = pilotoMixto ? '<fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0"><legend style="padding:0 6px;font-weight:800">Formato de práctica</legend>' +
